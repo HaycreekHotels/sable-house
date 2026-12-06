@@ -1,7 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -14,6 +22,31 @@ const INTRO_VIDEO =
 const INTRO_FADE_MS = 350;
 
 const FADE_BEFORE_END_SECONDS = 0.22;
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange) {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerReducedMotionSnapshot() {
+  // The server cannot know the visitor's browser preference. Do not mount
+  // the video or dialog until the browser has provided an answer.
+  return null;
+}
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getServerReducedMotionSnapshot,
+  );
+}
 
 function Chevron({ expanded }) {
   return (
@@ -197,7 +230,6 @@ function OpeningEditorial({ headingRef }) {
     <header className="mx-auto w-full max-w-[1720px] px-5 pt-12 pb-14 sm:px-8 sm:pt-20 sm:pb-20 lg:px-12 lg:pt-24 lg:pb-24 xl:px-16">
       <h1
         ref={headingRef}
-        data-door-intro
         id="unmarked-door-title"
         tabIndex={-1}
         className="flex flex-wrap items-start justify-between gap-x-[0.24em] gap-y-1 font-benton-regular  text-[clamp(3.3rem,8.5vw,9rem)] leading-[3] tracking-[-0.015em] focus:outline-none"
@@ -280,77 +312,84 @@ function OpeningEditorial({ headingRef }) {
 }
 
 export default function UnmarkedDoorClient({ sections }) {
-  const [introPhase, setIntroPhase] = useState("playing");
+  const prefersReducedMotion = useReducedMotion();
+  const [introPhase, setIntroPhase] = useState("idle");
   const mainRef = useRef(null);
+  const dialogRef = useRef(null);
   const videoRef = useRef(null);
+  const skipButtonRef = useRef(null);
   const headingRef = useRef(null);
-  const restoreScrollRef = useRef(null);
+  const didOpenIntroRef = useRef(false);
 
-  // Restore the original inline overflow values exactly once. Calling this
-  // directly from the skip/ended handler is important: scrolling should NOT
-  // depend on React finishing an animation or running a later effect cleanup.
-  const releaseScrollLock = useCallback(() => {
-    const restore = restoreScrollRef.current;
-    if (restore) {
-      restoreScrollRef.current = null;
-      restore();
-    }
-  }, []);
+  // Resolve the initial phase during render, not in an effect. Once the intro
+  // has been skipped, completed or bypassed, it cannot restart on this visit.
+  if (introPhase === "idle" && prefersReducedMotion !== null) {
+    setIntroPhase(prefersReducedMotion ? "done" : "playing");
+  } else if (prefersReducedMotion && introPhase !== "done") {
+    setIntroPhase("done");
+  }
+
+  const introOpen = introPhase === "playing" || introPhase === "leaving";
+  const pageAnimationReady = introPhase === "leaving" || introPhase === "done";
 
   const finishIntro = useCallback(() => {
-    releaseScrollLock();
     videoRef.current?.pause();
     setIntroPhase((phase) => (phase === "playing" ? "leaving" : phase));
-  }, [releaseScrollLock]);
+  }, []);
 
-  // Only lock while the video is playing. Returning to this page or unmounting
-  // during playback also releases the lock (including in React Strict Mode).
-  useEffect(() => {
-    if (introPhase !== "playing") return undefined;
+  // Open a real modal before paint. The browser makes the entire rest of the
+  // document inert, including the shared navigation and footer. Keep the
+  // modal and scroll lock active until the fade finishes.
+  useLayoutEffect(() => {
+    if (!introOpen) return;
+
+    const dialog = dialogRef.current;
+    const video = videoRef.current;
+    if (!dialog) return;
 
     const body = document.body;
     const html = document.documentElement;
     const previousBodyOverflow = body.style.overflow;
     const previousHtmlOverflow = html.style.overflow;
 
+    if (!dialog.open) dialog.showModal();
+    didOpenIntroRef.current = true;
     body.style.overflow = "hidden";
     html.style.overflow = "hidden";
-    restoreScrollRef.current = () => {
+    skipButtonRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      video?.pause();
+      if (dialog.open) dialog.close();
       body.style.overflow = previousBodyOverflow;
       html.style.overflow = previousHtmlOverflow;
     };
+  }, [introOpen]);
 
-    return releaseScrollLock;
-  }, [introPhase, releaseScrollLock]);
-
-  // Reduced-motion visitors go straight to the page. Otherwise play once and
-  // provide a safety fallback if the browser never fires media events.
+  // Play only after the modal opens. Ignore rejected playback promises from
+  // a previous effect (including React Strict Mode's setup/cleanup cycle).
   useEffect(() => {
-    if (introPhase !== "playing") return undefined;
+    if (introPhase !== "playing") return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      releaseScrollLock();
-      videoRef.current?.pause();
-      setIntroPhase("done");
-      return undefined;
-    }
-
-    const safetyTimer = window.setTimeout(finishIntro, 6500);
+    let active = true;
     const video = videoRef.current;
-    if (video) {
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(finishIntro);
-      }
-    }
+    const safetyTimer = window.setTimeout(finishIntro, 6500);
 
-    return () => window.clearTimeout(safetyTimer);
-  }, [introPhase, finishIntro, releaseScrollLock]);
+    video?.play()?.catch(() => {
+      if (active) finishIntro();
+    });
 
-  // The overlay begins fading as soon as the video finishes or Skip is clicked.
-  // The document has already been unlocked by finishIntro at this point.
+    return () => {
+      active = false;
+      window.clearTimeout(safetyTimer);
+      video?.pause();
+    };
+  }, [introPhase, finishIntro]);
+
+  // Keep the native modal open throughout the fade. Closing it earlier would
+  // expose the background to keyboard and pointer interaction too soon.
   useEffect(() => {
-    if (introPhase !== "leaving") return undefined;
+    if (introPhase !== "leaving") return;
 
     const transitionTimer = window.setTimeout(() => {
       setIntroPhase("done");
@@ -360,10 +399,10 @@ export default function UnmarkedDoorClient({ sections }) {
   }, [introPhase]);
 
   useEffect(() => {
-    if (introPhase !== "done") return undefined;
+    if (introPhase !== "done" || !didOpenIntroRef.current) return;
 
-    // Give keyboard and screen-reader users a meaningful position after the
-    // dialog disappears, without jumping the scroll position.
+    // Only move focus after an actual modal closes, never when the visitor
+    // bypassed it because of reduced motion. The heading stays visible.
     const frame = window.requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
     });
@@ -372,12 +411,26 @@ export default function UnmarkedDoorClient({ sections }) {
 
   useGSAP(
     () => {
-      if (introPhase === "playing" || !mainRef.current) return undefined;
+      if (!pageAnimationReady || !mainRef.current) return undefined;
 
       const main = mainRef.current;
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Preserve the heading's movement without hiding the focus target.
+        if (headingRef.current) {
+          gsap.fromTo(
+            headingRef.current,
+            { y: 28 },
+            {
+              y: 0,
+              duration: 1.05,
+              ease: "power2.out",
+              clearProps: "transform",
+            },
+          );
+        }
+
         const entrance = gsap.utils.toArray("[data-door-intro]", main);
         gsap.fromTo(
           entrance,
@@ -439,30 +492,30 @@ export default function UnmarkedDoorClient({ sections }) {
     },
     {
       scope: mainRef,
-      dependencies: [introPhase === "playing"],
+      dependencies: [pageAnimationReady],
       revertOnUpdate: true,
     },
   );
 
   return (
     <>
-      {introPhase !== "done" && (
-        <div
-          role="dialog"
-          aria-modal={introPhase === "playing"}
+      {introOpen && (
+        <dialog
+          ref={dialogRef}
           aria-label="Opening film for The Unmarked Door"
-          inert={introPhase === "leaving"}
-          className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-secondary transition-opacity duration-[350ms] ease-in-out motion-reduce:transition-none ${
-            introPhase === "leaving"
-              ? "pointer-events-none opacity-0"
-              : "opacity-100"
+          onCancel={(event) => {
+            event.preventDefault();
+            finishIntro();
+          }}
+          className={`fixed inset-0 m-0 hidden h-full max-h-none w-full max-w-none items-center justify-center overflow-hidden border-0 bg-secondary p-0 transition-opacity duration-[350ms] ease-in-out open:flex backdrop:bg-transparent motion-reduce:transition-none ${
+            introPhase === "leaving" ? "opacity-0" : "opacity-100"
           }`}
         >
           <video
             ref={videoRef}
             muted
             playsInline
-            autoPlay
+            src={INTRO_VIDEO}
             preload="auto"
             aria-hidden="true"
             onEnded={finishIntro}
@@ -478,25 +531,21 @@ export default function UnmarkedDoorClient({ sections }) {
               }
             }}
             className="h-full w-full object-contain"
-          >
-            <source src={INTRO_VIDEO} type="video/mp4" />
-          </video>
+          />
           <button
+            ref={skipButtonRef}
             type="button"
             onClick={finishIntro}
-            disabled={introPhase !== "playing"}
             className="absolute bottom-6 right-6 z-10 min-h-11 border-b border-current px-2 py-2 font-central-regular text-[12px] tracking-[0.08em] uppercase text-foreground transition-colors hover:text-main focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-main sm:bottom-10 sm:right-10"
           >
             Skip introduction
           </button>
-        </div>
+        </dialog>
       )}
 
       <main
         ref={mainRef}
         aria-label="The Unmarked Door — a Savannah guest guide"
-        aria-hidden={introPhase === "playing"}
-        inert={introPhase === "playing"}
         className="min-h-screen w-full flex-1 overflow-x-clip bg-secondary text-foreground"
       >
         {/* Heading receives focus when the intro is skipped or ends. */}
