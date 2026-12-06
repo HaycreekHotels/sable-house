@@ -14,13 +14,13 @@ export const metadata = {
   title: { absolute: "Savannah in Season | Things to Do | Sabal House" },
   description:
     "Explore upcoming Savannah events, seasonal celebrations, local markets, arts, music, and traditions. Filter by date or category and plan your visit to Sabal House.",
-  alternates: { canonical: "/events" },
+  alternates: { canonical: "/explore/savannah-in-season" },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: "Sabal House",
-    url: "/events",
+    url: "/explore/savannah-in-season",
     title: "Savannah in Season | Events & Things to Do",
     description:
       "Explore upcoming events around Savannah, Georgia and plan your next visit.",
@@ -48,7 +48,7 @@ function eventJsonLd(item) {
   const isContinuous = event.schedule.type === "range";
   return {
     "@type": "Event",
-    "@id": `${siteUrl}/events#${event.id}-${nextDate}`,
+    "@id": `${siteUrl}/explore/savannah-in-season#${event.id}-${nextDate}`,
     name: event.title,
     description: event.description,
     url: event.url,
@@ -90,8 +90,8 @@ export default function SavannahEventsPage() {
     "@graph": [
       {
         "@type": "CollectionPage",
-        "@id": `${siteUrl}/events#page`,
-        url: `${siteUrl}/events`,
+        "@id": `${siteUrl}/explore/savannah-in-season#page`,
+        url: `${siteUrl}/explore/savannah-in-season`,
         name: "Savannah on the Calendar",
         description:
           "A curated collection of upcoming Savannah events from Sabal House.",
