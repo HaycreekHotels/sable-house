@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HeroImage from "../layout/heros/HeroImage";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const privacySections = [
   {
@@ -37,59 +38,69 @@ const privacySections = [
 export default function PrivacyClient() {
   const pageRef = useRef(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.set("[data-reveal]", {
-        y: 28,
-        opacity: 0,
-      });
+  useGSAP(
+    () => {
+      const page = pageRef.current;
+      if (!page) return;
 
-      gsap.to("[data-hero-copy]", {
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        ease: "power3.out",
-      });
+      const mm = gsap.matchMedia(page);
 
-      gsap.utils.toArray("[data-reveal]").forEach((element, index) => {
-        gsap.to(element, {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          delay: index % 3 === 0 ? 0 : 0.05,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: element,
-            start: "top 84%",
-            once: true,
-          },
-        });
-      });
-
-      gsap.utils.toArray("[data-card]").forEach((card) => {
+      // Content is visible by default. Animate only when motion is allowed.
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
-          card,
-          {
-            y: 18,
-            opacity: 0,
-          },
+          "[data-hero-copy]",
+          { y: 24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 88%",
-              once: true,
-            },
+            duration: 1,
+            ease: "power3.out",
           },
         );
-      });
-    }, pageRef);
 
-    return () => ctx.revert();
-  }, []);
+        gsap.utils.toArray("[data-reveal]", page).forEach((element, index) => {
+          gsap.fromTo(
+            element,
+            { y: 28, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.8,
+              delay: index % 3 === 0 ? 0 : 0.05,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: element,
+                start: "top 84%",
+                once: true,
+              },
+            },
+          );
+        });
+
+        gsap.utils.toArray("[data-card]", page).forEach((card) => {
+          gsap.fromTo(
+            card,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: card,
+                start: "top 88%",
+                once: true,
+              },
+            },
+          );
+        });
+      });
+
+      // Revert animations and ScrollTriggers when preferences change or on unmount.
+      return () => mm.revert();
+    },
+    { scope: pageRef },
+  );
 
   return (
     <main
@@ -106,7 +117,7 @@ export default function PrivacyClient() {
 
         <div className="absolute inset-0 flex items-end">
           <div className="mx-auto w-full max-w-6xl px-5 pb-12 md:px-8 md:pb-16 lg:pb-20">
-            <div data-hero-copy className="max-w-2xl translate-y-6 opacity-0">
+            <div data-hero-copy className="max-w-2xl">
               <p className="mb-3 text-[11px] font-central-regular uppercase tracking-[0.3em] text-white/80 md:text-xs">
                 The Sabal House
               </p>

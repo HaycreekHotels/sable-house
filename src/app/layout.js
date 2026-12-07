@@ -24,7 +24,7 @@ export const metadata = {
 
   title: {
     default: "Sabal House | Luxury Hotel in Savannah, Georgia",
-    template: " | Savannah",
+    template: "%s | Sabal House",
   },
 
   description: siteDescription,
@@ -155,6 +155,23 @@ export default function RootLayout({ children }) {
             __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
           }}
         />
+        <a
+          href="#main-content"
+          className="
+    sr-only
+    focus:not-sr-only
+    focus:fixed
+    focus:top-2
+    focus:left-2
+    focus:z-[9999]
+    focus:bg-secondary
+    focus:text-main
+    focus:p-4
+    focus:outline-2
+  "
+        >
+          Skip to main content
+        </a>
 
         <NavBar />
 

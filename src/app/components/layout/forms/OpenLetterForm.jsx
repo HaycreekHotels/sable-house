@@ -113,9 +113,14 @@ export default function OpenLetterForm({
 
     const submission = {
       firstName: String(formData.get("firstName") || "").trim(),
+
       lastName: String(formData.get("lastName") || "").trim(),
+
       email: String(formData.get("email") || "").trim(),
+
       zipCode: String(formData.get("zipCode") || "").trim(),
+
+      contactWebsite: String(formData.get("contactWebsite") || "").trim(),
     };
 
     setSubmitStatus("submitting");
@@ -133,11 +138,18 @@ export default function OpenLetterForm({
           body: JSON.stringify(submission),
         });
 
-        const result = await response.json();
-
-        if (!response.ok) {
+        if (response.status === 429) {
           throw new Error(
-            result.error || "We could not submit your information.",
+            "Too many signup attempts. Please try again in a few minutes.",
+          );
+        }
+
+        const result = await response.json().catch(() => null);
+
+        if (!response.ok || !result?.success) {
+          throw new Error(
+            result?.error ||
+              "We could not submit your information. Please try again.",
           );
         }
       }
@@ -444,6 +456,7 @@ export default function OpenLetterForm({
                   id="open-letter-first-name"
                   type="text"
                   name="firstName"
+                  maxLength={100}
                   autoComplete="given-name"
                   className="
                     w-full
@@ -558,6 +571,7 @@ export default function OpenLetterForm({
                 id="open-letter-email"
                 type="email"
                 name="email"
+                maxLength={254}
                 autoComplete="email"
                 required
                 className="
@@ -720,6 +734,20 @@ export default function OpenLetterForm({
             >
               {signature}
             </p>
+            {/* Spam prevention honeypot */}
+            <div hidden>
+              <label htmlFor="open-letter-contact-website">
+                Leave this field empty
+              </label>
+
+              <input
+                id="open-letter-contact-website"
+                type="text"
+                name="contactWebsite"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
           </form>
         </div>
       </div>

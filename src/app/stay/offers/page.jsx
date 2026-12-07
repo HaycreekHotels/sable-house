@@ -7,7 +7,7 @@ import {
 } from "@/app/data/packageOffers.mjs";
 import { availablePublicImage } from "@/app/lib/editorialImages";
 
-const url = "https://www.sabalhouse.com/offers";
+const url = "https://www.sabalhouse.com/stay/offers";
 
 // Keep expired promotions out of the rendered list and search engine markup.
 export const revalidate = 3600;
@@ -18,13 +18,13 @@ export const metadata = {
   },
   description:
     "Explore special offers, seasonal stays, and curated hotel packages at Sabal House in Savannah, Georgia.",
-  alternates: { canonical: "/offers" },
+  alternates: { canonical: "/stay/offers" },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     siteName: "Sabal House",
     locale: "en_US",
-    url: "/offers",
+    url: "/stay/offers",
     title: "Packages & Offers | Sabal House Savannah",
     description:
       "Discover curated stays, seasonal packages, and special hotel offers at Sabal House in Savannah.",
