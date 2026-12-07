@@ -1,4 +1,5 @@
 import HeroVideo from "./components/layout/heros/HeroVideo";
+import BlackFridayPopup from "./components/home/BlackFridayPopup";
 
 import IntroSection from "./components/layout/Intro/IntroSection";
 import ImageBreak from "./components/layout/Decorative/ImageBreak";
@@ -8,6 +9,9 @@ import ScrollStoryCards from "./components/layout/ScrollAnimation/ScrollStoryCar
 import OpenLetterForm from "./components/layout/forms/OpenLetterForm";
 
 import Monogram from "../../public/images/decorative/Sabal House Monogram.png";
+
+const POP_UP =
+  "https://sabal-house.b-cdn.net/offers%20and%20pacakges/NewSanta.png";
 
 const VIDEO_SRC =
   "https://sabal-house.b-cdn.net/flat%20hero/Sabal%20House%20-%20Promo.mp4";
@@ -103,7 +107,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-secondary">
       <HeroVideo videoSrc={VIDEO_SRC} />
-
+      <BlackFridayPopup bedroomSrc={POP_UP} />
       <IntroSection
         className="bg-[#F7F6F2]"
         eyebrow="OPENING DECEMBER 2026"

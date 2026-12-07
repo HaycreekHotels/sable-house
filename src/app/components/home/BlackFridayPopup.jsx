@@ -6,8 +6,7 @@ import gsap from "gsap";
 
 import bgleafs from "../../../../public/images/decorative/SH_Leaf_Brown.png";
 
-const BOOKING_URL =
-  "https://bookings.sabalhouse.com/book/dates-of-stay?pl=l54q58756h55o58o51a50f51o50950855358v50100&RatePlanId=11780260";
+const BOOKING_URL = "/stay/offers";
 
 export default function BlackFridayPopup({ bedroomSrc, onDismiss, onShown }) {
   const dialogRef = useRef(null);
@@ -249,7 +248,7 @@ export default function BlackFridayPopup({ bedroomSrc, onDismiss, onShown }) {
               text-foreground sm:text-sm
             "
           >
-            A Black Friday Invitation
+            A Little Christmas Magic
           </p>
 
           <h2
@@ -264,7 +263,7 @@ export default function BlackFridayPopup({ bedroomSrc, onDismiss, onShown }) {
               uppercase text-foreground
             "
           >
-            A Little Something From Us
+            Santa Tuck-Ins
           </h2>
 
           <p
@@ -279,8 +278,8 @@ export default function BlackFridayPopup({ bedroomSrc, onDismiss, onShown }) {
               lg:text-[21px]
             "
           >
-            Enjoy 40% off your stay and a bottle of Prosecco. Consider it our
-            way of saying we’re glad you’re coming.
+            As Christmas Eve draws near, make room for one more cherished
+            holiday tradition.
           </p>
 
           <div data-offer-reveal className="mt-8 sm:mt-10">
@@ -303,7 +302,7 @@ export default function BlackFridayPopup({ bedroomSrc, onDismiss, onShown }) {
                 sm:min-w-[255px] sm:text-lg
               "
             >
-              Book Now
+              Learn More
             </a>
           </div>
         </div>
