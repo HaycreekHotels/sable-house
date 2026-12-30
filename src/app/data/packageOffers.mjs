@@ -107,28 +107,6 @@ export const packageOffers = [
       },
     ],
   },
-  {
-    id: "santa-tuck-ins",
-    category: "package",
-    tabs: ["offers", "packages"],
-    eyebrow: "A Little Christmas Magic",
-    title: "Santa Tuck-Ins",
-    description:
-      "As Christmas Eve draws near, make room for one more cherished holiday tradition. A special visit from Santa, milk and cookies before bedtime, and the delight of seeing little faces light up. A lovely way to spend the evening together and make a memory your family will carry home.",
-    image: "https://sabal-house.b-cdn.net/offers%20and%20pacakges/NewSanta.png",
-    imageAlt: "Santa Claus visiting Sabal House during the holiday season",
-    bookingUrl: "", // TODO: add the booking URL for this package when available.
-    // No dates were supplied in the mockup. Confirm with the hotel before publishing.
-    stayDates: "Holiday dates to be confirmed",
-    availability: "Please confirm dates and availability with Sabal House.",
-    inclusions: [
-      {
-        title: "Santa Tuck-In Visit",
-        description:
-          "A special visit from Santa, with milk and cookies before bedtime.",
-      },
-    ],
-  },
 ];
 
 /** Savannah-local current date; server rendering never relies on the host UTC zone. */

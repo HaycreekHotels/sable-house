@@ -50,6 +50,7 @@ export default function BeyondSquareClient({ hero, sections }) {
     <main
       ref={rootRef}
       id="main-content"
+      tabIndex={-1}
       className="min-w-0 w-full flex-1 overflow-x-clip bg-secondary text-foreground"
     >
       <a

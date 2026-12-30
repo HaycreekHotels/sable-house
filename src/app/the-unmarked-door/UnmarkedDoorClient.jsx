@@ -35,8 +35,6 @@ function getReducedMotionSnapshot() {
 }
 
 function getServerReducedMotionSnapshot() {
-  // The server cannot know the visitor's browser preference. Do not mount
-  // the video or dialog until the browser has provided an answer.
   return null;
 }
 
@@ -545,6 +543,8 @@ export default function UnmarkedDoorClient({ sections }) {
 
       <main
         ref={mainRef}
+        id="main-content"
+        tabIndex={-1}
         aria-label="The Unmarked Door — a Savannah guest guide"
         className="min-h-screen w-full flex-1 overflow-x-clip bg-secondary text-foreground"
       >

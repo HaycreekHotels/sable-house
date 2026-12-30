@@ -111,6 +111,7 @@ export default function OffersClient({ offers, intro }) {
   return (
     <main
       id="main-content"
+      tabIndex={-1}
       ref={mainRef}
       className="min-w-0 flex-1 overflow-x-clip bg-secondary pb-28 text-foreground lg:pb-44"
     >

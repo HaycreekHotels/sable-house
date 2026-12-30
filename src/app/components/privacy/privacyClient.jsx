@@ -104,6 +104,8 @@ export default function PrivacyClient() {
 
   return (
     <main
+      id="main-content"
+      tabIndex={-1}
       ref={pageRef}
       className="bg-[#f5f3ee] font-benton-regular text-[#1e1e1a]"
     >

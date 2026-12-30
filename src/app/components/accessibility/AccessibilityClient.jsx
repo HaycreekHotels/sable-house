@@ -103,7 +103,12 @@ export default function AccessibilityClient() {
   );
 
   return (
-    <main ref={pageRef} className="bg-[#f5f3ee] text-[#1e1e1a]">
+    <main
+      ref={pageRef}
+      id="main-content"
+      tabIndex={-1}
+      className="bg-[#f5f3ee] text-[#1e1e1a]"
+    >
       <section className="relative">
         <HeroImage
           image="https://images.pexels.com/photos/31546897/pexels-photo-31546897.jpeg?_gl=1*1otm8uc*_ga*NDk4MjAzNTUwLjE3NzQyNDMxMDQ.*_ga_8JE65Q40S6*czE3NzY4ODQ0MjckbzYkZzEkdDE3NzY4ODUxOTIkajU5JGwwJGgw"
