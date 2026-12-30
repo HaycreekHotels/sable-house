@@ -80,12 +80,6 @@ export default function AccommodationsClient() {
     },
   );
 
-  /*
-   * Room card scroll entrances.
-   *
-   * Re-runs when the active filter changes so newly
-   * rendered rooms receive the same entrance treatment.
-   */
   useGSAP(
     () => {
       const grid = gridRef.current;
@@ -144,6 +138,8 @@ export default function AccommodationsClient() {
   return (
     <main
       ref={pageRef}
+      id="main-content"
+      tabIndex={-1}
       className="
         min-h-screen
         bg-secondary

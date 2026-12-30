@@ -287,6 +287,8 @@ export default function RoomDetail({ room }) {
   return (
     <main
       ref={pageRef}
+      id="main-content"
+      tabIndex={-1}
       className="
         min-h-screen
         bg-secondary

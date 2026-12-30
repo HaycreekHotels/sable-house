@@ -321,6 +321,7 @@ export default function EventsClient({ events, serverToday }) {
       ref={rootRef}
       className="min-w-0 flex-1 bg-secondary text-foreground"
       id="main-content"
+      tabIndex={-1}
     >
       <a
         href="#events-page-title"

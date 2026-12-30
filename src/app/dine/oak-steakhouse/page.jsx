@@ -74,7 +74,11 @@ const columnImages = [
 
 export default function OakPage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-secondary text-black">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="min-h-screen overflow-hidden bg-secondary text-black"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
